@@ -235,6 +235,223 @@ lead_svg = f'''<?xml version="1.0" encoding="UTF-8"?>
 </svg>
 '''
 
+# ---------------------------------------------------------------- about card
+import html, textwrap
+
+ABOUT = {
+    "label": "ABOUT",
+    "headline": "Engineering meets imagination.",
+    "who": [
+        "I'm Ajmal Muhammed, a Computer Science graduate, creative technologist, and aspiring AI-driven "
+        "innovator with a passion for blending technology, art, and storytelling.",
+        "With a background in Computer Science Engineering and currently pursuing an MBA focused on AI and "
+        "Business Analytics in Dubai, I operate at the intersection of technical problem-solving, creative "
+        "expression, and business strategy.",
+    ],
+    "venn": ["Problem-solving", "Expression", "Strategy"],
+    "interests": ["Software Development", "Artificial Intelligence", "Computer Graphics", "VFX",
+                  "3D Modeling", "Digital Content Creation"],
+    "fascinated": "I'm particularly fascinated by the ability to turn complex ideas into compelling visual "
+                  "experiences, whether through CGI, procedural workflows, real-time rendering, or emerging "
+                  "AI technologies.",
+    "tools": ["Blender", "Cinema 4D", "After Effects", "Python", "JavaScript", "React",
+              "AI-powered creative pipelines"],
+    "explored": ["Computer Vision", "Physiological Signal Processing", "3D Reconstruction", "Machine Learning"],
+    "mindset": "Beyond the technical side, I'm someone who enjoys experimenting, learning independently, "
+               "challenging conventional approaches, and pushing creative boundaries. I believe the most "
+               "interesting innovations happen when engineering meets imagination.",
+    "goal": "My goal is to build things that are not only technically impressive but creatively meaningful.",
+    "ticker": ["BLENDER", "CINEMA 4D", "AFTER EFFECTS", "PYTHON", "JAVASCRIPT", "REACT",
+               "COMPUTER VISION", "3D RECONSTRUCTION", "MACHINE LEARNING", "SIGNAL PROCESSING"],
+}
+
+AW, AP = 1000, 42
+_t = [0.0]
+def nd(step=0.1):
+    _t[0] = round(_t[0] + step, 2)
+    return _t[0]
+_chip = [0]
+def esc(s):
+    return html.escape(s, quote=False)
+
+def a_label(text, y, line_end=AW - AP):
+    x1 = AP + len(text) * 14 + 10
+    d = nd(0.1)
+    return (f'<g class="rise" style="animation-delay:{d}s"><text x="{AP}" y="{y}" font-family="{SANS}" '
+            f'font-size="12" font-weight="700" letter-spacing="5.5" fill="#c9a24a">{esc(text)}</text></g>'
+            f'<rect class="draw" style="animation-delay:{round(d+0.15,2)}s" x="{x1}" y="{y-4}" '
+            f'width="{line_end-x1}" height="1" fill="#c9a24a" fill-opacity="0.3"/>')
+
+def a_para(text, y, wrap, size=15.5, lh=25, fill="#cfc1a1"):
+    lines = textwrap.wrap(text, wrap)
+    body = "".join(f'<text x="{AP}" y="{y+i*lh}">{esc(l)}</text>' for i, l in enumerate(lines))
+    svg = (f'<g class="rise" style="animation-delay:{nd(0.12)}s" font-family="{SANS}" '
+           f'font-size="{size}" fill="{fill}">{body}</g>')
+    return svg, y + (len(lines) - 1) * lh
+
+def a_chips(items, y, kind):
+    out, x = [], AP
+    for t in items:
+        w = max(64, round(len(t) * 7.4 + 32))
+        if x + w > AW - AP:
+            x, y = AP, y + 40
+        out.append(
+            f'<g class="rise" style="animation-delay:{nd(0.07)}s">'
+            f'<rect class="chip {kind}" style="animation-delay:{round(_chip[0]*0.5,2)}s" x="{x}" y="{y}" '
+            f'width="{w}" height="30" rx="15"/>'
+            f'<text x="{x+w/2}" y="{y+20}" text-anchor="middle" font-family="{SANS}" font-size="13" '
+            f'font-weight="600" fill="{"#fff3d8" if kind=="gold" else "#cdbf9f"}">{esc(t)}</text></g>')
+        _chip[0] += 1
+        x += w + 10
+    return "".join(out), y
+
+A = []
+A.append(a_label(ABOUT["label"], 52))
+A.append(f'<g class="rise" style="animation-delay:{nd(0.15)}s"><text x="{AP}" y="106" font-family="{SANS}" '
+         f'font-size="42" font-weight="800" fill="url(#gold)">{esc(ABOUT["headline"])}</text></g>')
+
+# -- who I am (+ animated intersection diagram on the right)
+y = 158
+A.append(a_label("WHO I AM", y, line_end=690))
+sy = y + 32
+p, last = a_para(ABOUT["who"][0], sy, 78); A.append(p)
+p, last = a_para(ABOUT["who"][1], last + 25 + 12, 78); A.append(p)
+cy = sy + 96
+vd = nd(0.2)
+tv, bl, brr = ABOUT["venn"]
+cx = 830
+verts = [(cx, cy - 52, "#f2b02e"), (cx + 45, cy + 26, "#ffd674"), (cx - 45, cy + 26, "#fff1cf")]
+def spin(r_from, dur, rev=False):
+    a, b = (360, 0) if rev else (0, 360)
+    return (f'<animateTransform attributeName="transform" type="rotate" from="{a} {cx} {cy}" '
+            f'to="{b} {cx} {cy}" dur="{dur}s" repeatCount="indefinite"/>')
+orb = []
+# rotating rings
+orb.append(f'<circle cx="{cx}" cy="{cy}" r="88" fill="none" stroke="#f2b02e" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="2 7">{spin(88, 40)}</circle>')
+orb.append(f'<circle cx="{cx}" cy="{cy}" r="72" fill="none" stroke="#ffd674" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="64 26 14 26">{spin(72, 22, True)}</circle>')
+orb.append(f'<circle cx="{cx}" cy="{cy}" r="24" fill="none" stroke="#fff1cf" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 5">{spin(24, 9)}</circle>')
+# triangle network
+tri = " ".join(f"{x},{y_}" for x, y_, _ in verts)
+orb.append(f'<polygon points="{tri}" fill="#f2b02e" fill-opacity=".06" stroke="#f2b02e" stroke-opacity=".45" stroke-width="1.2"/>')
+for x, y_, col in verts:
+    orb.append(f'<line x1="{x}" y1="{y_}" x2="{cx}" y2="{cy}" stroke="{col}" stroke-opacity=".35" stroke-width="1"/>')
+# data pulses travelling from each vertex into the core
+for i, (x, y_, col) in enumerate(verts):
+    orb.append(f'<circle r="2.6" fill="{col}"><animateMotion path="M{x} {y_} L{cx} {cy}" dur="2.7s" '
+               f'begin="{round(i*0.9,1)}s" repeatCount="indefinite"/>'
+               f'<animate attributeName="opacity" values="0;1;1;0" dur="2.7s" begin="{round(i*0.9,1)}s" repeatCount="indefinite"/></circle>')
+# vertex nodes with ripple halos
+for i, (x, y_, col) in enumerate(verts):
+    orb.append(f'<circle cx="{x}" cy="{y_}" r="9" fill="none" stroke="{col}" stroke-width="1.4">'
+               f'<animate attributeName="r" values="8;20" dur="3s" begin="{round(i*1.0,1)}s" repeatCount="indefinite"/>'
+               f'<animate attributeName="stroke-opacity" values=".8;0" dur="3s" begin="{round(i*1.0,1)}s" repeatCount="indefinite"/></circle>')
+    orb.append(f'<circle cx="{x}" cy="{y_}" r="7" fill="{col}"/><circle cx="{x}" cy="{y_}" r="2.6" fill="#2a1d09"/>')
+# core: ripples + glow dot
+for k in range(2):
+    orb.append(f'<circle cx="{cx}" cy="{cy}" r="6" fill="none" stroke="#fff3d8" stroke-width="1.2">'
+               f'<animate attributeName="r" values="5;30" dur="3.4s" begin="{k*1.7}s" repeatCount="indefinite"/>'
+               f'<animate attributeName="stroke-opacity" values=".8;0" dur="3.4s" begin="{k*1.7}s" repeatCount="indefinite"/></circle>')
+orb.append(f'<circle cx="{cx}" cy="{cy}" r="6.5" fill="#fff3d8"><animate attributeName="r" values="5.5;7.5;5.5" dur="2.4s" repeatCount="indefinite"/></circle>')
+# orbiting satellites
+orb.append(f'<g>{spin(0, 13)}<circle cx="{cx+88}" cy="{cy}" r="3.6" fill="#fff1cf"/><circle cx="{cx-88}" cy="{cy}" r="2.4" fill="#f2b02e"/></g>')
+orb.append(f'<g>{spin(0, 8.5, True)}<circle cx="{cx}" cy="{cy-72}" r="3" fill="#ffd674"/></g>')
+labels = (f'<g font-family="{SANS}" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#fff3d8" text-anchor="middle">'
+          f'<text x="{cx}" y="{cy-98}">{esc(tv.upper())}</text>'
+          f'<text x="{cx-58}" y="{cy+110}">{esc(bl.upper())}</text>'
+          f'<text x="{cx+58}" y="{cy+110}">{esc(brr.upper())}</text></g>')
+A.append(f'<g class="rise" style="animation-delay:{vd}s">' + "".join(orb) + labels + '</g>')
+y = max(last, cy + 112) + 40
+
+# -- interests
+A.append(a_label("WHAT FASCINATES ME", y))
+c, ry = a_chips(ABOUT["interests"], y + 22, "gold"); A.append(c)
+p, last = a_para(ABOUT["fascinated"], ry + 62, 118); A.append(p)
+y = last + 44
+
+# -- toolbox
+A.append(a_label("TOOLBOX", y))
+c, ry = a_chips(ABOUT["tools"], y + 22, "gold"); A.append(c)
+y = ry + 72
+A.append(a_label("PROJECT EXPLORATIONS", y))
+c, ry = a_chips(ABOUT["explored"], y + 22, "dim"); A.append(c)
+y = ry + 72
+
+# -- mindset
+A.append(a_label("MINDSET", y))
+p, last = a_para(ABOUT["mindset"], y + 32, 118); A.append(p)
+y = last + 44
+
+# -- goal
+A.append(a_label("THE GOAL", y))
+gl = textwrap.wrap(ABOUT["goal"], 58)
+gy = y + 46
+body = "".join(f'<text x="{AP+22}" y="{gy+i*38}">{esc(l)}</text>' for i, l in enumerate(gl))
+bar_h = len(gl) * 38 + 2
+A.append(f'<rect class="grow" style="animation-delay:{nd(0.2)}s" x="{AP}" y="{gy-28}" width="4" height="{bar_h}" rx="2" fill="#f0b52f"/>')
+A.append(f'<g class="rise" style="animation-delay:{nd(0.15)}s" font-family="{SANS}" font-size="27" '
+         f'font-weight="800" fill="url(#gold)">{body}</g>')
+y = gy + (len(gl) - 1) * 38 + 56
+
+# -- scrolling ticker
+tick = "   ·   ".join(ABOUT["ticker"]) + "   ·   "
+TL = len(tick) * 11
+AH = y + 48
+tick_svg = (
+    f'<rect y="{y}" width="{AW}" height="48" fill="#030302"/><rect y="{y}" width="{AW}" height="1" fill="#2a2210"/>'
+    f'<g mask="url(#tickMask)"><g class="tick" style="--tl:-{TL}px" font-family="{SANS}" font-size="12" '
+    f'font-weight="600" letter-spacing="3" fill="#a8975f">'
+    f'<text x="0" y="{y+29}" textLength="{TL}" lengthAdjust="spacing" xml:space="preserve">{esc(tick)}</text>'
+    f'<text x="{TL}" y="{y+29}" textLength="{TL}" lengthAdjust="spacing" xml:space="preserve">{esc(tick)}</text>'
+    f'</g></g>')
+
+about_css = """
+      .rise { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+      .draw { transform-box: fill-box; transform-origin: left center; animation: draw 1.2s ease-out both; }
+      .grow { transform-box: fill-box; transform-origin: top center; animation: grow 1s ease-out both; }
+      .chip { fill: #c9a24a; fill-opacity: .07; stroke-width: 1; animation: glow 10s ease-in-out infinite; }
+      .chip.gold { stroke: #f2b02e; } .chip.dim { stroke: #a89868; }
+      .vc { fill-opacity: .12; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: breathe 5.4s ease-in-out infinite; }
+      .core { transform-box: fill-box; transform-origin: center; animation: core 2.7s ease-in-out infinite; }
+      .band { animation: band 8s ease-in-out 2s infinite; }
+      .tick { animation: tick 34s linear infinite; }
+      @keyframes rise  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @keyframes draw  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes grow  { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+      @keyframes glow  { 0% { stroke-opacity: .3; fill-opacity: .06; } 5% { stroke-opacity: 1; fill-opacity: .22; }
+                         14%, 100% { stroke-opacity: .3; fill-opacity: .06; } }
+      @keyframes breathe { 0%, 100% { transform: scale(.95); fill-opacity: .08; } 50% { transform: scale(1.05); fill-opacity: .22; } }
+      @keyframes core  { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.8); opacity: 1; } }
+      @keyframes band  { 0% { transform: translateX(-300px) skewX(-18deg); } 45%, 100% { transform: translateX(1300px) skewX(-18deg); } }
+      @keyframes tick  { from { transform: translateX(0); } to { transform: translateX(var(--tl)); } }
+      @media (prefers-reduced-motion: reduce) { .rise,.draw,.grow,.chip,.vc,.core,.band,.tick { animation: none; } .band { display: none; } }
+"""
+
+about_svg = (
+    f'<?xml version="1.0" encoding="UTF-8"?>\n'
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {AW} {AH}" width="{AW}" height="{AH}" role="img" '
+    f'aria-label="About {C["display_name"]}">'
+    '<defs>'
+    '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d09"/>'
+    '<stop offset="0.5" stop-color="#140e05"/><stop offset="1" stop-color="#090704"/></linearGradient>'
+    '<radialGradient id="halo" cx="85%" cy="12%" r="55%"><stop offset="0" stop-color="#f2b02e" stop-opacity="0.16"/>'
+    '<stop offset="1" stop-color="#f2b02e" stop-opacity="0"/></radialGradient>'
+    '<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f1ac26"/>'
+    '<stop offset="0.5" stop-color="#ffd674"/><stop offset="1" stop-color="#fff2d2"/></linearGradient>'
+    '<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd674" stop-opacity="0"/>'
+    '<stop offset="0.5" stop-color="#ffd674" stop-opacity="0.13"/><stop offset="1" stop-color="#ffd674" stop-opacity="0"/></linearGradient>'
+    '<linearGradient id="hfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+    '<stop offset="0.12" stop-color="#fff"/><stop offset="0.88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    f'<mask id="tickMask" maskUnits="userSpaceOnUse" x="0" y="{y}" width="{AW}" height="48">'
+    f'<rect x="0" y="{y}" width="{AW}" height="48" fill="url(#hfade)"/></mask>'
+    f'<clipPath id="frame"><rect width="{AW}" height="{AH}" rx="20"/></clipPath>'
+    f'<style>{about_css}</style></defs>'
+    f'<g clip-path="url(#frame)"><rect width="{AW}" height="{AH}" fill="url(#bg)"/>'
+    f'<rect width="{AW}" height="{AH}" fill="url(#halo)"/>'
+    f'<rect class="band" x="0" y="0" width="200" height="{AH}" fill="url(#shine)"/>'
+    + "".join(A) + tick_svg +
+    f'</g><rect x="0.5" y="0.5" width="{AW-1}" height="{AH-1}" rx="20" fill="none" stroke="#3a2d14"/></svg>\n'
+)
+
 readme = f'''<div align="center">
 
 <img src="assets/title-sequence.svg" alt="{C['display_name']} - {C['tagline'].title()}" width="100%" />
@@ -243,10 +460,13 @@ readme = f'''<div align="center">
   <img src="assets/the-lead.svg" alt="The Lead: {C['display_name']}" width="100%" />
 </a>
 
+<img src="assets/about.svg" alt="About {C['display_name']}" width="100%" />
+
 </div>
 '''
 
-for name, data in [("assets/title-sequence.svg", title_svg), ("assets/the-lead.svg", lead_svg), ("README.md", readme)]:
+for name, data in [("assets/title-sequence.svg", title_svg), ("assets/the-lead.svg", lead_svg),
+                   ("assets/about.svg", about_svg), ("README.md", readme)]:
     with open(os.path.join(HERE, name), "w", encoding="utf-8") as f:
         f.write(data)
 print("built")

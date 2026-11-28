@@ -6,4 +6,6 @@
   <img src="assets/the-lead.svg" alt="The Lead: Ajmal Muhammed J N" width="100%" />
 </a>
 
+<img src="assets/about.svg" alt="About Ajmal Muhammed J N" width="100%" />
+
 </div>
